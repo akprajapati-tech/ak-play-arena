@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register - AK Play Arena</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="logo text-center">AK <span>PLAY</span> ARENA</div>
+      <h2>Create Account</h2>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" required placeholder="Enter username" />
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label for="referral">Referral Code (optional)</label>
+          <input type="text" id="referral" placeholder="Enter code for ₹10 bonus" />
+        </div>
+        <button type="submit" class="btn-large">Sign Up</button>
+      </form>
+      <p class="text-center">Already have an account? <a href="login.html">Login</a></p>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const form = document.getElementById('registerForm');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const referral = document.getElementById('referral').value.trim().toUpperCase();
+
+      if (!username || !email || !password) {
+        alert('Please fill all required fields');
+        return;
+      }
+
+      const users = getUsers();
+      if (users[username]) {
+        alert('Username already taken!');
+        return;
+      }
+
+      const refCode = generateReferralCode();
+      let bonus = 0;
+      let referrerBonus = false;
+
+      // Referral logic
+      if (referral) {
+        for (let user in users) {
+          if (users[user].referralCode === referral) {
+            users[user].wallet = (users[user].wallet || 0) + 10;
+            users[user].referrals = (users[user].referrals || 0) + 1;
+            referrerBonus = true;
+            saveUsers(users);
+            bonus += 10; // new user bonus
+            break;
+          }
+        }
+      }
+
+      users[username] = {
+        username,
+        email,
+        password, // In real app → hash this!
+        referralCode: refCode,
+        wallet: 20 + bonus, // starting + referral bonus
+        referrals: 0,
+        lastBonusClaim: 0,
+        joined: Date.now()
+      };
+
+      saveUsers(users);
+      saveCurrentUser(users[username]);
+
+      alert(`Registered successfully! Your referral code: \( {refCode}\n \){referrerBonus ? 'Referral bonus applied!' : ''}`);
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

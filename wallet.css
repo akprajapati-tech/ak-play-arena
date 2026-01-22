@@ -1,0 +1,62 @@
+/* assets/css/wallet.css - Wallet page specific */
+
+.balance-box {
+  text-align: center;
+  padding: 50px 20px;
+  background: linear-gradient(135deg, #1a1b2e, #2a1a3e);
+  border-radius: var(--radius);
+  margin: 40px 0;
+  box-shadow: var(--shadow);
+}
+
+.balance-box h3 {
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.balance-box .amount {
+  font-size: 4rem;
+  color: var(--gold);
+  font-weight: 700;
+  margin: 16px 0;
+}
+
+.add-money-btn {
+  background: var(--accent);
+  color: black;
+  padding: 16px 50px;
+  border: none;
+  border-radius: 50px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.transactions-list {
+  margin-top: 50px;
+}
+
+.transaction-item {
+  background: var(--card);
+  padding: 18px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 5px solid;
+}
+
+.transaction-item.credit { border-left-color: var(--accent); }
+.transaction-item.debit { border-left-color: #ff6666; }
+
+.transaction-info strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.transaction-amount {
+  font-size: 1.4rem;
+  font-weight: bold;
+}

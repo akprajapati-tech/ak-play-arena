@@ -1,0 +1,92 @@
+:root {
+  --bg: #0d0e1a;
+  --dark: #141424;
+  --primary: #6b48ff;
+  --primary-dark: #512fdc;
+  --accent: #39ff14;
+  --gold: #ffd700;
+  --text: #e0e0ff;
+  --text-muted: #a0a0cc;
+  --card: #1a1b2e;
+  --radius: 12px;
+  --shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+header {
+  background: rgba(20,20,36,0.8);
+  backdrop-filter: blur(10px);
+  padding: 16px 0;
+  position: sticky; top:0; z-index:100;
+}
+
+header .container {
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.logo {
+  font-size: 1.6rem; font-weight:700;
+}
+.logo span { color: var(--accent); }
+
+nav a { color: var(--text); margin-left: 24px; text-decoration:none; font-weight:500; }
+.btn-primary, .btn-large {
+  background: var(--primary);
+  color: white;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+}
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+.btn-large {
+  display: inline-block; padding: 16px 40px; font-size: 1.3rem; margin: 20px 0;
+  box-shadow: 0 0 30px rgba(107,72,255,0.4);
+}
+
+.hero {
+  text-align: center; padding: 100px 0 80px;
+  background: linear-gradient(135deg, #0f0f20, #1a0033);
+}
+.hero h1 { font-size: 3.8rem; line-height: 1.1; margin-bottom: 20px; }
+.hero h1 span { color: var(--accent); }
+.hero p { font-size: 1.3rem; color: var(--text-muted); margin-bottom: 30px; }
+
+.trust-badges { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; margin-top: 40px; font-size: 1.1rem; }
+.trust-badges span { background: rgba(255,255,255,0.08); padding: 10px 20px; border-radius: 50px; }
+
+.features { padding: 80px 0; background: var(--dark); }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 40px; }
+
+.card {
+  background: var(--card);
+  padding: 32px 24px;
+  border-radius: var(--radius);
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s;
+}
+.card:hover { transform: translateY(-10px); }
+.card h3 { color: var(--gold); margin-bottom: 12px; }
+
+footer {
+  text-align: center; padding: 40px 0; color: var(--text-muted); border-top: 1px solid #222;
+}
+
+/* Mobile-first media queries */
+@media (max-width: 768px) {
+  .hero { padding: 80px 0 60px; }
+  .hero h1 { font-size: 2.8rem; }
+}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pending Withdrawals - Admin - AK Play Arena</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .admin-withdraw-container { max-width: 1000px; margin: 40px auto; }
+    .withdraw-card {
+      background: #1e1e38; border: 1px solid #333; border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 16px;
+    }
+    .status-pending { color: var(--gold); font-weight: bold; }
+    .status-approved { color: var(--accent); }
+    .status-rejected { color: #ff6666; }
+    .action-btns button {
+      padding: 10px 24px; margin: 0 8px; border: none; border-radius: 8px;
+      cursor: pointer; font-weight: bold;
+    }
+    .approve { background: var(--accent); color: black; }
+    .reject { background: #ff4444; color: white; }
+    .no-pending { text-align: center; color: var(--text-muted); font-size: 1.3rem; padding: 60px 0; }
+    .kyc-warning { color: #ffaa00; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="logo">AK <span>PLAY</span> ARENA <small>Admin</small></div>
+      <div>
+        <a href="admin-dashboard.html" style="color:var(--text); margin-right:20px;">Dashboard</a>
+        <a href="matches.html" style="color:var(--text); margin-right:20px;">Matches</a>
+        <button id="adminLogout" style="background:#ff4444; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer;">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-withdraw-container">
+    <h1 style="margin-bottom:40px; text-align:center;">Pending Withdrawal Requests</h1>
+
+    <div id="pendingWithdrawList"></div>
+  </main>
+
+  <script>
+    if (localStorage.getItem('ak_admin_logged_in') !== 'true') {
+      window.location.href = 'admin-login.html';
+    }
+
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      localStorage.removeItem('ak_admin_logged_in');
+      window.location.href = '../index.html';
+    });
+
+    // Load pending withdrawals
+    let pendingWithdrawals = JSON.parse(localStorage.getItem('ak_pending_withdrawals') || '[]');
+    const listEl = document.getElementById('pendingWithdrawList');
+
+    if (pendingWithdrawals.length === 0) {
+      listEl.innerHTML = '<div class="no-pending">No pending withdrawal requests right now.</div>';
+    } else {
+      pendingWithdrawals.forEach((req, index) => {
+        const card = document.createElement('div');
+        card.className = 'withdraw-card';
+        card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h3>Request ID: ${req.id}</h3>
+              <p><strong>User:</strong> ${req.username}</p>
+              <p><strong>Amount:</strong> ${formatINR ? formatINR(req.amount) : '₹' + req.amount}</p>
+              <p><strong>UPI ID:</strong> ${req.upi}</p>
+              <p><strong>Requested:</strong> ${req.requestedAt}</p>
+              ${req.kycStatus !== 'verified' ? '<p class="kyc-warning">KYC Pending – Cannot Approve Yet</p>' : ''}
+            </div>
+            <div class="status-pending">Pending</div>
+          </div>
+
+          <div class="action-btns" style="margin-top:20px; text-align:right;">
+            <button class="approve" data-index="${index}" data-action="approve" 
+              ${req.kycStatus !== 'verified' ? 'disabled' : ''}>
+              Approve & Process
+            </button>
+            <button class="reject" data-index="${index}" data-action="reject">Reject</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      // Handle approve/reject
+      document.querySelectorAll('.action-btns button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.dataset.index);
+          const action = btn.dataset.action;
+          const req = pendingWithdrawals[index];
+
+          if (btn.disabled) {
+            alert('Cannot approve – KYC verification pending for this user.');
+            return;
+          }
+
+          if (confirm(`Are you sure you want to ${action} withdrawal request ${req.id}?`)) {
+            let users = JSON.parse(localStorage.getItem('ak_play_arena_users') || '{}');
+            const user = users[req.username];
+
+            if (action === 'approve' && user) {
+              // Deduct only on approval
+              user.wallet = (user.wallet || 0) - req.amount;
+              user.pendingWithdrawal = 0;
+              alert(`Approved! ₹${req.amount} processed to UPI: ${req.upi}\nUser wallet updated.`);
+            } else if (action === 'reject' && user) {
+              alert(`Rejected request ${req.id}. No deduction made.`);
+            }
+
+            // Save users
+            localStorage.setItem('ak_play_arena_users', JSON.stringify(users));
+
+            // Remove from pending
+            pendingWithdrawals.splice(index, 1);
+            localStorage.setItem('ak_pending_withdrawals', JSON.stringify(pendingWithdrawals));
+
+            location.reload();
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>

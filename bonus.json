@@ -1,0 +1,23 @@
+[
+  {
+    "username": "KingLudo42",
+    "amount": 4,
+    "type": "daily",
+    "claimedAt": "2026-01-21T08:15:00Z",
+    "used": false
+  },
+  {
+    "username": "user123",
+    "amount": 5,
+    "type": "daily",
+    "claimedAt": "2026-01-20T14:22:00Z",
+    "used": true
+  },
+  {
+    "username": "ProGamerX",
+    "amount": 3,
+    "type": "daily",
+    "claimedAt": "2026-01-19T22:10:00Z",
+    "used": false
+  }
+]

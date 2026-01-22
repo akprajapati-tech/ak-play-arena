@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - AK Play Arena</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">AK <span>PLAY</span> ARENA</div>
+      <nav>
+        <a href="games.html">Play</a>
+        <a href="wallet.html">Wallet</a>
+        <a href="referral.html">Refer</a>
+        <a href="bonus.html">Bonus</a>
+        <a href="#" id="logout">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 40px 20px;">
+    <div class="card text-center">
+      <h2>Welcome, <span id="username"></span> 👑</h2>
+      <h3>Balance: <span id="balance" style="color: var(--gold); font-size: 2.2rem;"></span></h3>
+      <a href="games.html" class="btn-large" style="margin: 30px 0;">Play Now</a>
+      <div class="grid-3" style="margin-top: 40px;">
+        <div class="card">
+          <h3>Referral Bonus</h3>
+          <p>Earn ₹10 per friend</p>
+          <a href="referral.html">Invite Now</a>
+        </div>
+        <div class="card">
+          <h3>Daily Bonus</h3>
+          <p>Claim ₹1–₹5</p>
+          <a href="bonus.html">Claim</a>
+        </div>
+        <div class="card">
+          <h3>Leaderboard</h3>
+          <p>Top winners</p>
+          <a href="leaderboard.html">View</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const user = getCurrentUser();
+    if (user) {
+      document.getElementById('username').textContent = user.username;
+      document.getElementById('balance').textContent = formatINR(user.wallet || 0);
+    }
+
+    document.getElementById('logout').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

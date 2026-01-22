@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Users Management - Admin - AK Play Arena</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .admin-users-container { max-width: 1200px; margin: 40px auto; }
+    .search-bar { margin-bottom: 30px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-bar input {
+      flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #333;
+      background: #1e1e38; color: white; min-width: 250px;
+    }
+    .user-table {
+      width: 100%; border-collapse: collapse; background: #1e1e38;
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .user-table th, .user-table td {
+      padding: 14px 16px; text-align: left; border-bottom: 1px solid #333;
+    }
+    .user-table th { background: #141424; color: var(--gold); }
+    .status-active { color: var(--accent); font-weight: bold; }
+    .status-banned { color: #ff6666; font-weight: bold; }
+    .action-btn {
+      padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer;
+      margin-right: 8px; font-size: 0.9rem;
+    }
+    .ban-btn { background: #ff4444; color: white; }
+    .unban-btn { background: var(--accent); color: black; }
+    .view-btn { background: var(--primary); color: white; }
+    .no-users { text-align: center; padding: 80px 0; color: var(--text-muted); font-size: 1.3rem; }
+    .stats-summary { display: flex; gap: 30px; flex-wrap: wrap; margin-bottom: 40px; justify-content: center; }
+    .stat-box {
+      background: #1e1e38; padding: 20px 40px; border-radius: 12px;
+      text-align: center; min-width: 180px;
+    }
+    .stat-number { font-size: 2.2rem; color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="logo">AK <span>PLAY</span> ARENA <small>Admin</small></div>
+      <div>
+        <a href="admin-dashboard.html" style="color:var(--text); margin-right:20px;">Dashboard</a>
+        <a href="matches.html" style="color:var(--text); margin-right:20px;">Matches</a>
+        <a href="withdraw.html" style="color:var(--text); margin-right:20px;">Withdrawals</a>
+        <button id="adminLogout" style="background:#ff4444; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer;">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-users-container">
+    <h1 style="text-align:center; margin-bottom:30px;">Users Management</h1>
+
+    <div class="stats-summary">
+      <div class="stat-box">
+        <div>Total Users</div>
+        <div class="stat-number" id="totalUsers">0</div>
+      </div>
+      <div class="stat-box">
+        <div>Active</div>
+        <div class="stat-number" id="activeUsers">0</div>
+      </div>
+      <div class="stat-box">
+        <div>Banned</div>
+        <div class="stat-number" id="bannedUsers">0</div>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search by username...">
+    </div>
+
+    <table class="user-table" id="usersTable">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Wallet</th>
+          <th>Referrals</th>
+          <th>Joined</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="usersBody"></tbody>
+    </table>
+  </main>
+
+  <script>
+    if (localStorage.getItem('ak_admin_logged_in') !== 'true') {
+      window.location.href = 'admin-login.html';
+    }
+
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      localStorage.removeItem('ak_admin_logged_in');
+      window.location.href = '../index.html';
+    });
+
+    // Load users from localStorage (same as register/login uses)
+    const usersData = JSON.parse(localStorage.getItem('ak_play_arena_users') || '{}');
+    const users = Object.values(usersData);
+
+    const total = users.length;
+    const active = users.filter(u => !u.banned).length;
+    const banned = total - active;
+
+    document.getElementById('totalUsers').textContent = total;
+    document.getElementById('activeUsers').textContent = active;
+    document.getElementById('bannedUsers').textContent = banned;
+
+    const tbody = document.getElementById('usersBody');
+    const searchInput = document.getElementById('searchInput');
+
+    function renderUsers(filteredUsers) {
+      tbody.innerHTML = '';
+      if (filteredUsers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="no-users">No users found</td></tr>';
+        return;
+      }
+
+      filteredUsers.forEach(user => {
+        const row = document.createElement('tr');
+        const joinedDate = user.joined ? new Date(user.joined).toLocaleDateString('en-IN') : 'N/A';
+        const statusClass = user.banned ? 'status-banned' : 'status-active';
+        const statusText = user.banned ? 'Banned' : 'Active';
+
+        row.innerHTML = `
+          <td>${user.username}</td>
+          <td>${user.email}</td>
+          <td>${formatINR ? formatINR(user.wallet || 0) : '₹' + (user.wallet || 0)}</td>
+          <td>${user.referrals || 0}</td>
+          <td>${joinedDate}</td>
+          <td class="\( {statusClass}"> \){statusText}</td>
+          <td>
+            <button class="action-btn view-btn">View</button>
+            ${user.banned 
+              ? `<button class="action-btn unban-btn" data-username="${user.username}">Unban</button>`
+              : `<button class="action-btn ban-btn" data-username="${user.username}">Ban</button>`
+            }
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Initial render
+    renderUsers(users);
+
+    // Search functionality
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      const filtered = users.filter(u => u.username.toLowerCase().includes(query));
+      renderUsers(filtered);
+    });
+
+    // Ban / Unban handler
+    tbody.addEventListener('click', (e) => {
+      if (e.target.classList.contains('ban-btn') || e.target.classList.contains('unban-btn')) {
+        const username = e.target.dataset.username;
+        if (confirm(`Are you sure you want to ${e.target.textContent.toLowerCase()} user ${username}?`)) {
+          const user = usersData[username];
+          if (user) {
+            user.banned = !user.banned;
+            localStorage.setItem('ak_play_arena_users', JSON.stringify(usersData));
+            alert(`User ${username} ${user.banned ? 'banned' : 'unbanned'} successfully!`);
+            location.reload();
+          }
+        }
+      }
+      // View button can be expanded later to show full profile/modal
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+[
+  {
+    "matchId": "M20260122001",
+    "game": "ludo",
+    "entryFee": 200,
+    "players": ["KingLudo42", "ProGamerX"],
+    "status": "completed",
+    "winner": "KingLudo42",
+    "payout": {
+      "pool": 400,
+      "winner": 300,
+      "loser": 40,
+      "platform": 60
+    },
+    "timestamp": "2026-01-22T05:28:00Z",
+    "proofSubmitted": true,
+    "adminApproved": true
+  },
+  {
+    "matchId": "M20260122002",
+    "game": "ludo",
+    "entryFee": 100,
+    "players": ["DiceMaster", "user123"],
+    "status": "pending",
+    "winner": null,
+    "payout": null,
+    "timestamp": "2026-01-22T06:10:00Z",
+    "proofSubmitted": false,
+    "adminApproved": false
+  },
+  {
+    "matchId": "M20260121001",
+    "game": "ludo",
+    "entryFee": 500,
+    "players": ["KingLudo42", "DiceMaster"],
+    "status": "completed",
+    "winner": "DiceMaster",
+    "payout": {
+      "pool": 1000,
+      "winner": 750,
+      "loser": 100,
+      "platform": 150
+    },
+    "timestamp": "2026-01-21T18:45:00Z",
+    "proofSubmitted": true,
+    "adminApproved": true
+  }
+]

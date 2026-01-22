@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wallet - AK Play Arena</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .balance-box {
+      text-align: center; padding: 40px 20px; margin: 30px 0;
+      background: linear-gradient(135deg, #1a1b2e, #2a1a3e);
+      border-radius: var(--radius);
+    }
+    .balance-box h1 { font-size: 3.5rem; color: var(--gold); margin: 10px 0; }
+    .trans-list { margin-top: 40px; }
+    .trans-item {
+      background: var(--card); padding: 16px; margin-bottom: 12px;
+      border-radius: 10px; display: flex; justify-content: space-between;
+    }
+    .credit { color: var(--accent); }
+    .debit { color: #ff6666; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">AK <span>PLAY</span> ARENA</div>
+      <nav><a href="dashboard.html">Dashboard</a> | <a href="withdraw.html">Withdraw</a></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="balance-box">
+      <h3>Your Balance</h3>
+      <h1 id="balance">₹0</h1>
+      <a href="#" class="btn-primary" style="margin-top:20px;">Add Money (Demo)</a>
+    </div>
+
+    <h2>Recent Transactions</h2>
+    <div class="trans-list" id="transactions"></div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const user = getCurrentUser();
+    if (!user) window.location.href = 'login.html';
+
+    document.getElementById('balance').textContent = formatINR(user.wallet || 0);
+
+    // Fake transaction history (you can expand this)
+    const fakeHistory = [
+      { type: 'credit', amount: 20, desc: 'Welcome Bonus', time: 'Today' },
+      { type: 'debit', amount: 100, desc: 'Ludo Entry Fee', time: '2h ago' },
+      { type: 'credit', amount: 175, desc: 'Match Win (₹200 entry)', time: 'Yesterday' },
+      { type: 'credit', amount: 10, desc: 'Referral Bonus', time: '3 days ago' }
+    ];
+
+    const transList = document.getElementById('transactions');
+    fakeHistory.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'trans-item';
+      div.innerHTML = `
+        <div>
+          <strong>${t.desc}</strong><br>
+          <small>${t.time}</small>
+        </div>
+        <div class="${t.type}">
+          \( {t.type === 'credit' ? '+' : '-'} \){formatINR(t.amount)}
+        </div>
+      `;
+      transList.appendChild(div);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[
+  {
+    "referrer": "KingLudo42",
+    "referred": "user123",
+    "codeUsed": "AKX7B9P2",
+    "bonusCredited": true,
+    "date": "2026-01-20"
+  },
+  {
+    "referrer": "KingLudo42",
+    "referred": "ProGamerX",
+    "codeUsed": "AKX7B9P2",
+    "bonusCredited": true,
+    "date": "2026-01-19"
+  },
+  {
+    "referrer": "DiceMaster",
+    "referred": null,
+    "codeUsed": null,
+    "bonusCredited": false,
+    "date": null
+  }
+]

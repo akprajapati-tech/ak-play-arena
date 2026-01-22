@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payments Overview - Admin - AK Play Arena</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .admin-payments-container { max-width: 1100px; margin: 40px auto; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; margin-bottom: 50px;
+    }
+    .stat-card {
+      background: #1e1e38; padding: 30px; border-radius: var(--radius);
+      text-align: center; border: 1px solid var(--primary);
+    }
+    .stat-number { font-size: 2.8rem; color: var(--accent); margin: 10px 0; }
+    .stat-label { color: var(--text-muted); font-size: 1.1rem; }
+    .table-container { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; background: #1e1e38;
+      border-radius: var(--radius); overflow: hidden;
+    }
+    th, td { padding: 14px; text-align: left; border-bottom: 1px solid #333; }
+    th { background: #141424; color: var(--gold); }
+    .type-deposit { color: var(--accent); }
+    .type-withdrawal { color: #ffaa00; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="logo">AK <span>PLAY</span> ARENA <small>Admin</small></div>
+      <div>
+        <a href="admin-dashboard.html" style="color:var(--text); margin-right:20px;">Dashboard</a>
+        <a href="matches.html" style="color:var(--text); margin-right:20px;">Matches</a>
+        <a href="withdraw.html" style="color:var(--text); margin-right:20px;">Withdrawals</a>
+        <a href="users.html" style="color:var(--text); margin-right:20px;">Users</a>
+        <button id="adminLogout" style="background:#ff4444; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer;">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-payments-container">
+    <h1 style="text-align:center; margin-bottom:40px;">Payments & Transactions Overview</h1>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Deposits (Demo)</div>
+        <div class="stat-number">₹1,24,850</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Withdrawals</div>
+        <div class="stat-number">₹68,420</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Platform Earnings (Fee)</div>
+        <div class="stat-number">₹48,750</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Withdrawals</div>
+        <div class="stat-number">9</div>
+      </div>
+    </div>
+
+    <h2 style="margin:40px 0 20px;">Recent Transactions (Fake Data)</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Method</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="transactionsBody"></tbody>
+      </table>
+    </div>
+
+    <p style="text-align:center; margin-top:50px; color:var(--text-muted);">
+      In production: Integrate Razorpay / Paytm / IME Pay reports here.<br>
+      Current view is static demo data.
+    </p>
+  </main>
+
+  <script>
+    if (localStorage.getItem('ak_admin_logged_in') !== 'true') {
+      window.location.href = 'admin-login.html';
+    }
+
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      localStorage.removeItem('ak_admin_logged_in');
+      window.location.href = '../index.html';
+    });
+
+    // Fake transaction data
+    const fakeTransactions = [
+      { id: 'TX12456', user: 'KingLudo42', type: 'Deposit', amount: 500, method: 'UPI', date: '2026-01-21 14:30', status: 'Success' },
+      { id: 'TX12455', user: 'ProGamerX', type: 'Withdrawal', amount: 1200, method: 'UPI', date: '2026-01-21 11:15', status: 'Processed' },
+      { id: 'TX12454', user: 'DiceMaster', type: 'Deposit', amount: 1000, method: 'Bank', date: '2026-01-20 18:45', status: 'Success' },
+      { id: 'TX12453', user: 'user123', type: 'Withdrawal', amount: 800, method: 'UPI', date: '2026-01-20 09:22', status: 'Pending' },
+      { id: 'TX12452', user: 'NeonQueen', type: 'Deposit', amount: 200, method: 'UPI', date: '2026-01-19 22:10', status: 'Success' }
+    ];
+
+    const tbody = document.getElementById('transactionsBody');
+
+    fakeTransactions.forEach(tx => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${tx.id}</td>
+        <td>${tx.user}</td>
+        <td class="\( {tx.type === 'Deposit' ? 'type-deposit' : 'type-withdrawal'}"> \){tx.type}</td>
+        <td>${formatINR ? formatINR(tx.amount) : '₹' + tx.amount}</td>
+        <td>${tx.method}</td>
+        <td>${tx.date}</td>
+        <td style="color:\( {tx.status === 'Success' || tx.status === 'Processed' ? 'var(--accent)' : tx.status === 'Pending' ? 'var(--gold)' : '#ff6666'}"> \){tx.status}</td>
+      `;
+      tbody.appendChild(row);
+    });
+  </script>
+</body>
+</html>

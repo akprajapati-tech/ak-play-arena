@@ -1,0 +1,54 @@
+{
+  "KingLudo42": {
+    "username": "KingLudo42",
+    "email": "king@example.com",
+    "password": "demo123",
+    "referralCode": "AKX7B9P2",
+    "wallet": 1450,
+    "playBonus": 12,
+    "referrals": 3,
+    "lastBonusClaim": 1737484800000,
+    "joined": 1736803200000,
+    "banned": false,
+    "kycVerified": true
+  },
+  "ProGamerX": {
+    "username": "ProGamerX",
+    "email": "pro@example.com",
+    "password": "demo123",
+    "referralCode": "AKM4N8Q1",
+    "wallet": 820,
+    "playBonus": 0,
+    "referrals": 1,
+    "lastBonusClaim": 1737398400000,
+    "joined": 1736716800000,
+    "banned": false,
+    "kycVerified": false
+  },
+  "DiceMaster": {
+    "username": "DiceMaster",
+    "email": "dice@example.com",
+    "password": "demo123",
+    "referralCode": "AKR5T2V9",
+    "wallet": 2450,
+    "playBonus": 8,
+    "referrals": 0,
+    "lastBonusClaim": 1737225600000,
+    "joined": 1736544000000,
+    "banned": false,
+    "kycVerified": true
+  },
+  "user123": {
+    "username": "user123",
+    "email": "user123@example.com",
+    "password": "demo123",
+    "referralCode": "AKJ6K3L4",
+    "wallet": 180,
+    "playBonus": 5,
+    "referrals": 2,
+    "lastBonusClaim": 1737052800000,
+    "joined": 1736371200000,
+    "banned": false,
+    "kycVerified": false
+  }
+}

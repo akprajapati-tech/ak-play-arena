@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Leaderboard - AK Play Arena</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .tabs {
+      display: flex; justify-content: center; margin: 30px 0; gap: 20px;
+    }
+    .tab-btn {
+      padding: 12px 30px; background: #222; border: none;
+      border-radius: 50px; color: white; cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary); color: white;
+    }
+    .leaderboard-table {
+      width: 100%; max-width: 800px; margin: 0 auto;
+      border-collapse: collapse;
+    }
+    .leaderboard-table th, .leaderboard-table td {
+      padding: 16px; text-align: left; border-bottom: 1px solid #333;
+    }
+    .leaderboard-table th { background: #1e1e38; color: var(--gold); }
+    .rank-1 { color: var(--gold); font-weight: bold; }
+    .rank-2 { color: #c0c0c0; }
+    .rank-3 { color: #cd7f32; }
+    .crown { font-size: 1.4rem; margin-right: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">AK <span>PLAY</span> ARENA</div>
+      <nav><a href="dashboard.html">Dashboard</a></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="text-align:center; margin: 40px 0;">Leaderboard</h1>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="daily">Daily</button>
+      <button class="tab-btn" data-tab="weekly">Weekly</button>
+      <button class="tab-btn" data-tab="monthly">Monthly</button>
+    </div>
+
+    <table class="leaderboard-table" id="leaderboardTable">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Player</th>
+          <th>Wins</th>
+          <th>Earnings</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const user = getCurrentUser();
+
+    const fakeDaily = [
+      { rank:1, name:"KingLudo42", wins:18, earnings:14500 },
+      { rank:2, name:"ProGamerX", wins:15, earnings:9200 },
+      { rank:3, name:"DiceMaster", wins:13, earnings:7800 },
+      { rank:4, name:"user123", wins:11, earnings:4500 },
+      { rank:5, name:"NeonQueen", wins:10, earnings:3800 }
+    ];
+
+    const fakeWeekly = [
+      { rank:1, name:"LudoLegend", wins:62, earnings:45800 },
+      { rank:2, name:"ShadowPlayer", wins:55, earnings:39200 },
+      ... // add more if needed
+    ];
+
+    function renderLeaderboard(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      data.forEach(player => {
+        const row = document.createElement('tr');
+        let rankDisplay = player.rank;
+        if (player.rank === 1) rankDisplay = `<span class="crown">👑</span>1`;
+        else if (player.rank === 2) rankDisplay = `<span class="crown">🥈</span>2`;
+        else if (player.rank === 3) rankDisplay = `<span class="crown">🥉</span>3`;
+
+        row.innerHTML = `
+          <td class="\( {player.rank <= 3 ? 'rank-' + player.rank : ''}"> \){rankDisplay}</td>
+          <td>\( {player.name} \){player.name === user?.username ? ' <small>(You)</small>' : ''}</td>
+          <td>${player.wins}</td>
+          <td style="color:var(--accent);">${formatINR(player.earnings)}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const tab = btn.dataset.tab;
+        if (tab === 'daily') renderLeaderboard(fakeDaily);
+        else if (tab === 'weekly') renderLeaderboard(fakeWeekly);
+        else renderLeaderboard(fakeDaily); // monthly placeholder
+      });
+    });
+
+    // Initial load
+    renderLeaderboard(fakeDaily);
+  </script>
+</body>
+</html>

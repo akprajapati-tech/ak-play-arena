@@ -1,0 +1,50 @@
+{
+  "daily": [
+    {
+      "rank": 1,
+      "username": "KingLudo42",
+      "wins": 7,
+      "earnings": 4200,
+      "matches": 12
+    },
+    {
+      "rank": 2,
+      "username": "DiceMaster",
+      "wins": 5,
+      "earnings": 2800,
+      "matches": 9
+    },
+    {
+      "rank": 3,
+      "username": "ProGamerX",
+      "wins": 4,
+      "earnings": 1800,
+      "matches": 8
+    }
+  ],
+  "weekly": [
+    {
+      "rank": 1,
+      "username": "KingLudo42",
+      "wins": 18,
+      "earnings": 14500,
+      "matches": 32
+    },
+    {
+      "rank": 2,
+      "username": "ProGamerX",
+      "wins": 15,
+      "earnings": 9200,
+      "matches": 28
+    }
+  ],
+  "monthly": [
+    {
+      "rank": 1,
+      "username": "KingLudo42",
+      "wins": 62,
+      "earnings": 45800,
+      "matches": 110
+    }
+  ]
+}

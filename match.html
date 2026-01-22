@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Match Room - AK Play Arena</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .match-container {
+      max-width: 600px; margin: 40px auto; text-align: center;
+    }
+    .status {
+      font-size: 1.4rem; margin: 30px 0; padding: 20px;
+      border-radius: var(--radius); background: #1e1e38;
+    }
+    .result-section {
+      margin-top: 40px; display: none;
+    }
+    .result-btn {
+      padding: 14px 30px; margin: 10px; font-size: 1.1rem;
+      border: none; border-radius: 8px; cursor: pointer;
+    }
+    .win-btn { background: var(--accent); color: black; }
+    .lose-btn { background: #ff4444; color: white; }
+    .timer { font-size: 2.5rem; color: var(--gold); margin: 30px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">AK <span>PLAY</span> ARENA</div>
+      <nav><a href="dashboard.html">Back to Dashboard</a></nav>
+    </div>
+  </header>
+
+  <main class="match-container">
+    <h1>Ludo Match Room</h1>
+    
+    <div class="card">
+      <h2>Entry Fee: <span id="entryFee"></span></h2>
+      <p>Opponent: <strong>PlayerXXX</strong> (Demo)</p>
+      
+      <div class="status" id="status">Match Joined! Waiting for opponent...</div>
+      
+      <div class="timer" id="timer">—</div>
+
+      <div class="result-section" id="resultSection">
+        <h3>Upload Result (Demo)</h3>
+        <p>Declare who won this match</p>
+        <button class="result-btn win-btn" id="iWon">I Won</button>
+        <button class="result-btn lose-btn" id="iLost">I Lost</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const entryFee = parseInt(urlParams.get('fee')) || 100;
+    const game = urlParams.get('game') || 'ludo';
+
+    document.getElementById('entryFee').textContent = formatINR(entryFee);
+
+    const user = getCurrentUser();
+    if (!user) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    // Simulate match flow
+    const statusEl = document.getElementById('status');
+    const timerEl = document.getElementById('timer');
+    const resultSection = document.getElementById('resultSection');
+
+    let timeLeft = 180; // 3 minutes fake play time
+
+    const countdown = setInterval(() => {
+      if (timeLeft <= 0) {
+        clearInterval(countdown);
+        statusEl.textContent = "Time's up! Declare result now.";
+        statusEl.style.color = 'var(--accent)';
+        resultSection.style.display = 'block';
+        timerEl.textContent = "00:00";
+        return;
+      }
+      timeLeft--;
+      const min = Math.floor(timeLeft / 60);
+      const sec = timeLeft % 60;
+      timerEl.textContent = `\( {min.toString().padStart(2,'0')}: \){sec.toString().padStart(2,'0')}`;
+    }, 1000);
+
+    // After 20 seconds → ready to play
+    setTimeout(() => {
+      statusEl.textContent = "Match Started! Good Luck 🎲";
+      statusEl.style.color = 'var(--gold)';
+    }, 8000);
+
+    function processResult(won) {
+      const payout = calculatePayout(entryFee);
+      let message = '';
+
+      if (won) {
+        user.wallet += payout.winner;
+        message = `You Won! +${formatINR(payout.winner)} credited.\n(Platform took ${formatINR(payout.platform)})`;
+      } else {
+        // Loser gets 10% back (as per your rules)
+        user.wallet += payout.loser;
+        message = `Better luck next time! ${formatINR(payout.loser)} consolation returned.`;
+      }
+
+      saveCurrentUser(user);
+      alert(message + `\nNew Balance: ${formatINR(user.wallet)}`);
+      window.location.href = 'dashboard.html';
+    }
+
+    document.getElementById('iWon').addEventListener('click', () => processResult(true));
+    document.getElementById('iLost').addEventListener('click', () => processResult(false));
+  </script>
+</body>
+</html>

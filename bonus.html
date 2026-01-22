@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daily Bonus - AK Play Arena</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .bonus-container {
+      max-width: 500px; margin: 60px auto; text-align: center;
+    }
+    .wheel-placeholder {
+      width: 220px; height: 220px; margin: 30px auto;
+      background: conic-gradient(var(--primary) 0deg 120deg, var(--accent) 120deg 240deg, var(--gold) 240deg 360deg);
+      border-radius: 50%; border: 12px solid var(--card);
+      box-shadow: 0 0 40px rgba(57,255,20,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; font-weight: bold; color: white;
+    }
+    .claim-btn {
+      padding: 16px 60px; font-size: 1.4rem; margin: 30px 0;
+      background: var(--accent); color: black; border: none;
+      border-radius: 50px; cursor: pointer; font-weight: bold;
+      box-shadow: 0 0 30px rgba(57,255,20,0.5);
+      transition: 0.3s;
+    }
+    .claim-btn:disabled {
+      background: #444; color: #888; box-shadow: none; cursor: not-allowed;
+    }
+    .cooldown {
+      font-size: 1.2rem; color: var(--text-muted); margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">AK <span>PLAY</span> ARENA</div>
+      <nav><a href="dashboard.html">Dashboard</a></nav>
+    </div>
+  </header>
+
+  <main class="bonus-container">
+    <h1>Daily Bonus</h1>
+    <p>Login every day to claim ₹1 – ₹5 bonus cash!<br><small>(Usable only for playing matches – not withdrawable)</small></p>
+
+    <div class="wheel-placeholder" id="wheel">Spin & Win!</div>
+
+    <button class="claim-btn" id="claimBtn">Claim Bonus</button>
+    <div class="cooldown" id="cooldownMsg"></div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const user = getCurrentUser();
+    if (!user) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    const claimBtn = document.getElementById('claimBtn');
+    const cooldownMsg = document.getElementById('cooldownMsg');
+    const wheel = document.getElementById('wheel');
+
+    function updateBonusUI() {
+      if (canClaimDailyBonus()) {
+        claimBtn.disabled = false;
+        claimBtn.textContent = "Claim Bonus Now!";
+        cooldownMsg.textContent = "";
+      } else {
+        claimBtn.disabled = true;
+        claimBtn.textContent = "Come back tomorrow!";
+        
+        const lastClaim = user.lastBonusClaim || 0;
+        const nextClaim = lastClaim + 24 * 60 * 60 * 1000;
+        const remaining = nextClaim - Date.now();
+        const hours = Math.floor(remaining / (60*60*1000));
+        const minutes = Math.floor((remaining % (60*60*1000)) / (60*1000));
+        
+        cooldownMsg.textContent = `Next claim in ~${hours}h ${minutes}m`;
+      }
+    }
+
+    updateBonusUI();
+
+    claimBtn.addEventListener('click', () => {
+      if (!canClaimDailyBonus()) return;
+
+      // Fake spin animation
+      wheel.style.transition = 'transform 3s ease-out';
+      wheel.style.transform = `rotate(${360 * 5 + Math.random() * 360}deg)`;
+
+      setTimeout(() => {
+        const bonusAmount = Math.floor(Math.random() * 5) + 1; // 1 to 5
+
+        // Add to play balance (separate from withdrawable)
+        user.playBonus = (user.playBonus || 0) + bonusAmount;
+        user.lastBonusClaim = Date.now();
+        saveCurrentUser(user);
+
+        alert(`Congratulations! You won ₹${bonusAmount} bonus cash!\n(Play credit only)`);
+        
+        wheel.style.transition = 'none';
+        wheel.style.transform = 'rotate(0deg)';
+        updateBonusUI();
+      }, 3200);
+    });
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Match Room - AK Play Arena</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .match-container {
+      max-width: 600px; margin: 40px auto; text-align: center;
+    }
+    .status {
+      font-size: 1.4rem; margin: 30px 0; padding: 20px;
+      border-radius: var(--radius); background: #1e1e38;
+    }
+    .result-section {
+      margin-top: 40px; display: none;
+    }
+    .result-btn {
+      padding: 14px 30px; margin: 10px; font-size: 1.1rem;
+      border: none; border-radius: 8px; cursor: pointer;
+    }
+    .win-btn { background: var(--accent); color: black; }
+    .lose-btn { background: #ff4444; color: white; }
+    .timer { font-size: 2.5rem; color: var(--gold); margin: 30px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">AK <span>PLAY</span> ARENA</div>
+      <nav><a href="dashboard.html">Back to Dashboard</a></nav>
+    </div>
+  </header>
+
+  <main class="match-container">
+    <h1>Ludo Match Room</h1>
+    
+    <div class="card">
+      <h2>Entry Fee: <span id="entryFee"></span></h2>
+      <p>Opponent: <strong>PlayerXXX</strong> (Demo)</p>
+      
+      <div class="status" id="status">Match Joined! Waiting for opponent...</div>
+      
+      <div class="timer" id="timer">—</div>
+
+      <div class="result-section" id="resultSection">
+        <h3>Upload Result (Demo)</h3>
+        <p>Declare who won this match</p>
+        <button class="result-btn win-btn" id="iWon">I Won</button>
+        <button class="result-btn lose-btn" id="iLost">I Lost</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const entryFee = parseInt(urlParams.get('fee')) || 100;
+    const game = urlParams.get('game') || 'ludo';
+
+    document.getElementById('entryFee').textContent = formatINR(entryFee);
+
+    const user = getCurrentUser();
+    if (!user) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    // Simulate match flow
+    const statusEl = document.getElementById('status');
+    const timerEl = document.getElementById('timer');
+    const resultSection = document.getElementById('resultSection');
+
+    let timeLeft = 180; // 3 minutes fake play time
+
+    const countdown = setInterval(() => {
+      if (timeLeft <= 0) {
+        clearInterval(countdown);
+        statusEl.textContent = "Time's up! Declare result now.";
+        statusEl.style.color = 'var(--accent)';
+        resultSection.style.display = 'block';
+        timerEl.textContent = "00:00";
+        return;
+      }
+      timeLeft--;
+      const min = Math.floor(timeLeft / 60);
+      const sec = timeLeft % 60;
+      timerEl.textContent = `\( {min.toString().padStart(2,'0')}: \){sec.toString().padStart(2,'0')}`;
+    }, 1000);
+
+    // After 20 seconds → ready to play
+    setTimeout(() => {
+      statusEl.textContent = "Match Started! Good Luck 🎲";
+      statusEl.style.color = 'var(--gold)';
+    }, 8000);
+
+    function processResult(won) {
+      const payout = calculatePayout(entryFee);
+      let message = '';
+
+      if (won) {
+        user.wallet += payout.winner;
+        message = `You Won! +${formatINR(payout.winner)} credited.\n(Platform took ${formatINR(payout.platform)})`;
+      } else {
+        // Loser gets 10% back (as per your rules)
+        user.wallet += payout.loser;
+        message = `Better luck next time! ${formatINR(payout.loser)} consolation returned.`;
+      }
+
+      saveCurrentUser(user);
+      alert(message + `\nNew Balance: ${formatINR(user.wallet)}`);
+      window.location.href = 'dashboard.html';
+    }
+
+    document.getElementById('iWon').addEventListener('click', () => processResult(true));
+    document.getElementById('iLost').addEventListener('click', () => processResult(false));
+  </script>
+</body>
+</html>

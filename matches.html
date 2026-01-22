@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pending Matches - Admin - AK Play Arena</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .admin-matches-container { max-width: 1100px; margin: 40px auto; }
+    .match-card {
+      background: #1e1e38; border: 1px solid #333; border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .match-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 16px;
+    }
+    .status-pending { color: var(--gold); font-weight: bold; }
+    .status-approved { color: var(--accent); }
+    .status-rejected { color: #ff6666; }
+    .proof-img {
+      max-width: 100%; max-height: 400px; border-radius: 12px;
+      border: 2px solid var(--primary); margin: 16px 0; display: block;
+    }
+    .action-btns button {
+      padding: 10px 24px; margin: 0 8px; border: none; border-radius: 8px;
+      cursor: pointer; font-weight: bold;
+    }
+    .approve { background: var(--accent); color: black; }
+    .reject { background: #ff4444; color: white; }
+    .no-pending { text-align: center; color: var(--text-muted); font-size: 1.3rem; padding: 60px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="logo">AK <span>PLAY</span> ARENA <small>Admin</small></div>
+      <div>
+        <a href="admin-dashboard.html" style="color:var(--text); margin-right:20px;">Dashboard</a>
+        <button id="adminLogout" style="background:#ff4444; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer;">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-matches-container">
+    <h1 style="margin-bottom:40px; text-align:center;">Pending Match Verifications</h1>
+
+    <div id="pendingList"></div>
+  </main>
+
+  <script>
+    if (localStorage.getItem('ak_admin_logged_in') !== 'true') {
+      window.location.href = 'admin-login.html';
+    }
+
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      localStorage.removeItem('ak_admin_logged_in');
+      window.location.href = '../index.html';
+    });
+
+    // Load & render pending matches
+    const pendingMatches = JSON.parse(localStorage.getItem('ak_pending_matches') || '[]');
+    const listEl = document.getElementById('pendingList');
+
+    if (pendingMatches.length === 0) {
+      listEl.innerHTML = '<div class="no-pending">No pending match proofs at the moment.</div>';
+    } else {
+      pendingMatches.forEach((match, index) => {
+        const card = document.createElement('div');
+        card.className = 'match-card';
+        card.innerHTML = `
+          <div class="match-header">
+            <div>
+              <h3>Match ID: ${match.matchId}</h3>
+              <p><strong>Game:</strong> ${match.game.toUpperCase()} • <strong>Entry:</strong> ${match.entryFee}</p>
+              <p><strong>Submitted by:</strong> ${match.submittedBy} • <span class="status-pending">Pending Review</span></p>
+            </div>
+            <div style="color:var(--text-muted); font-size:0.95rem;">
+              ${match.timestamp}
+            </div>
+          </div>
+
+          <p><strong>Claimed Winner:</strong> ${match.winner}</p>
+
+          ${match.screenshot ? `
+            <img src="${match.screenshot}" class="proof-img" alt="Match Proof Screenshot">
+          ` : '<p style="color:#ff6666;">No screenshot uploaded</p>'}
+
+          <div class="action-btns" style="margin-top:20px; text-align:right;">
+            <button class="approve" data-index="${index}" data-action="approve">Approve & Credit Winner</button>
+            <button class="reject" data-index="${index}" data-action="reject">Reject & Refund Loser</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      // Handle approve/reject
+      document.querySelectorAll('.action-btns button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.dataset.index);
+          const action = btn.dataset.action;
+          const match = pendingMatches[index];
+
+          if (confirm(`Are you sure you want to ${action} this match?`)) {
+            let users = JSON.parse(localStorage.getItem('ak_play_arena_users') || '{}');
+            const winnerUser = users[match.winner === match.submittedBy ? match.submittedBy : 'Opponent']; // demo opponent not real
+            const loserUser = users[match.loser === match.submittedBy ? match.submittedBy : 'Opponent'];
+
+            // In real app: opponent would be real user ID
+            // For demo: assume submitter is claiming win/loss
+
+            const payout = {
+              winner: Math.round(match.entryFee * 2 * 0.75),
+              loser: Math.round(match.entryFee * 2 * 0.10)
+            };
+
+            if (action === 'approve') {
+              if (winnerUser) {
+                winnerUser.wallet = (winnerUser.wallet || 0) + payout.winner;
+                alert(`Approved! ₹${payout.winner} credited to ${match.winner}`);
+              }
+            } else if (action === 'reject') {
+              // Refund entry to both (demo simplification)
+              if (loserUser) loserUser.wallet = (loserUser.wallet || 0) + match.entryFee;
+              alert(`Rejected. Entry fee refunded to loser.`);
+            }
+
+            // Save updated users
+            localStorage.setItem('ak_play_arena_users', JSON.stringify(users));
+
+            // Remove from pending
+            pendingMatches.splice(index, 1);
+            localStorage.setItem('ak_pending_matches', JSON.stringify(pendingMatches));
+
+            // Refresh page
+            location.reload();
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - AK Play Arena</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .admin-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; margin: 40px 0;
+    }
+    .admin-card {
+      background: #1e1e38; padding: 30px; border-radius: var(--radius);
+      text-align: center; border: 1px solid var(--primary);
+    }
+    .admin-card h3 { color: var(--gold); margin-bottom: 16px; }
+    .admin-card .number { font-size: 2.8rem; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin-top: 40px; }
+    th, td { padding: 14px; text-align: left; border-bottom: 1px solid #333; }
+    th { background: #141424; color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="logo">AK <span>PLAY</span> ARENA <small>Admin Panel</small></div>
+      <button id="adminLogout" style="background:#ff4444; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer;">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="margin:40px 0; text-align:center;">Admin Overview</h1>
+
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h3>Total Users</h3>
+        <div class="number">248</div>
+      </div>
+      <div class="admin-card">
+        <h3>Active Matches</h3>
+        <div class="number">17</div>
+      </div>
+      <div class="admin-card">
+        <h3>Pending Withdrawals</h3>
+        <div class="number">9</div>
+      </div>
+      <div class="admin-card">
+        <h3>Total Platform Earnings</h3>
+        <div class="number">₹48,750</div>
+      </div>
+    </div>
+
+    <h2>Recent Matches (Demo)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Players</th>
+          <th>Game</th>
+          <th>Entry</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>#M124</td>
+          <td>KingLudo42 vs ProGamerX</td>
+          <td>Ludo</td>
+          <td>₹200</td>
+          <td>Pending Result</td>
+          <td><button style="background:var(--primary); color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer;">Verify</button></td>
+        </tr>
+        <tr>
+          <td>#M123</td>
+          <td>DiceMaster vs user123</td>
+          <td>Ludo</td>
+          <td>₹100</td>
+          <td>Completed</td>
+          <td><button style="background:#444; color:#aaa; border:none; padding:8px 16px; border-radius:6px;">Viewed</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="text-align:center; margin:60px 0; color:var(--text-muted);">
+      More features (user management, payments, settings) coming soon.
+    </p>
+  </main>
+
+  <script>
+    if (localStorage.getItem('ak_admin_logged_in') !== 'true') {
+      window.location.href = 'admin-login.html';
+    }
+
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      localStorage.removeItem('ak_admin_logged_in');
+      window.location.href = '../index.html';
+    });
+  </script>
+</body>
+</html>

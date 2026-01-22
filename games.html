@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Games - AK Play Arena</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">AK <span>PLAY</span> ARENA</div>
+      <nav><a href="dashboard.html">Dashboard</a></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="text-align:center; margin: 40px 0;">Choose Game & Stake</h1>
+    
+    <div class="grid-3">
+      <div class="card game-card">
+        <img src="assets/images/games/ludo.png" alt="Ludo" style="width:100%; border-radius: var(--radius);">
+        <h2>Ludo King</h2>
+        <p>Popular dice board game</p>
+        <div class="stakes">
+          <button class="stake-btn" data-fee="50">₹50</button>
+          <button class="stake-btn" data-fee="100">₹100</button>
+          <button class="stake-btn" data-fee="200">₹200</button>
+        </div>
+        <button class="btn-primary join-btn" disabled>Join Match</button>
+      </div>
+
+      <!-- Add more games later -->
+      <div class="card game-card">
+        <img src="assets/images/games/carrom.png" alt="Carrom" style="width:100%; border-radius: var(--radius);">
+        <h2>Carrom</h2>
+        <p>Coming soon</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const user = getCurrentUser();
+    if (!user) window.location.href = 'login.html';
+
+    let selectedFee = 0;
+
+    document.querySelectorAll('.stake-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.stake-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedFee = parseInt(btn.dataset.fee);
+        document.querySelector('.join-btn').disabled = false;
+      });
+    });
+
+    document.querySelector('.join-btn').addEventListener('click', () => {
+      if (selectedFee > (user.wallet || 0)) {
+        alert('Not enough balance! Add money in Wallet.');
+        return;
+      }
+
+      // Simulate joining match
+      if (confirm(`Join Ludo match with ₹${selectedFee} entry?`)) {
+        // Deduct fee (demo)
+        user.wallet -= selectedFee;
+        saveCurrentUser(user);
+
+        // In real app → create match via backend, redirect to match room
+        window.location.href = `match.html?fee=${selectedFee}&game=ludo`;
+      }
+    });
+  </script>
+
+  <style>
+    .game-card { text-align: center; }
+    .stakes { margin: 20px 0; }
+    .stake-btn {
+      background: #222; color: white; border: none; padding: 10px 20px;
+      margin: 8px; border-radius: 8px; cursor: pointer;
+    }
+    .stake-btn.active { background: var(--primary); }
+    .join-btn { width: 100%; margin-top: 20px; }
+  </style>
+</body>
+</html>
